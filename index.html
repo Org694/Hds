@@ -1,0 +1,57 @@
+import random
+
+class Player:
+    def __init__(self, username, skill_level):
+        self.username = username
+        self.skill_level = skill_level  # Affects accuracy/reaction
+        self.kills = 0
+        self.deaths = 0
+        self.current_streak = 0
+        self.is_alive = True
+
+    def fire_weapon(self, target):
+        # "Gun Feel": High hit probability based on skill + arcade mechanics
+        hit_chance = random.uniform(0.4, 1.0) * self.skill_level
+        if hit_chance > 0.6:
+            print(f"  [HIT] {self.username} beamed {target.username}!")
+            return True
+        return False
+
+class CODMatch:
+    def __init__(self, map_style="3-Lane"):
+        self.map_style = map_style
+        self.killstreaks_available = {3: "UAV", 5: "Airstrike", 10: "Chopper Gunner"}
+        self.players = [
+            Player("Ghost_Riley", 0.9), 
+            Player("NoobMaster69", 0.3)
+        ]
+
+    def trigger_killstreak(self, player):
+        # Power Fantasy Logic: Reward the player for staying alive
+        streak_name = self.killstreaks_available.get(player.current_streak)
+        if streak_name:
+            print(f"\n>>> CALLING IN {streak_name.upper()} for {player.username}! <<<")
+
+    def engagement_loop(self):
+        """Simulates the fast Time-to-Kill (TTK) loop."""
+        p1, p2 = self.players[0], self.players[1]
+        
+        print(f"Match starting on {self.map_style} map...")
+        
+        for tick in range(1, 6):
+            print(f"\nTick {tick}: Engagement in Mid-Lane")
+            if p1.fire_weapon(p2):
+                p2.is_alive = False
+                p1.kills += 1
+                p1.current_streak += 1
+                self.trigger_killstreak(p1)
+                
+                # Instant Respawn: Keeps the action 'fast-paced'
+                print(f"  [RESPAWN] {p2.username} is back in the fight.")
+                p2.is_alive = True
+            else:
+                print(f"  [MISS] Tight movement saved {p2.username}.")
+
+# Run the breakdown simulation
+match = CODMatch()
+match.engagement_loop()
